@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Valentine 💖</title>
+  <style>
+    :root {
+      --pink: #ff4d6d;
+      --soft: #fff0f3;
+      --dark: #2b2b2b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+      background: radial-gradient(circle at top, #ffe3ea, #ffd1dc 40%, #ffb3c6);
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+    header {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 2rem 1rem;
+      position: relative;
+    }
+    .card {
+      background: rgba(255,255,255,0.9);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+      animation: floatIn 1.2s ease-out both;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      margin-bottom: 0.5rem;
+    }
+    .subtitle {
+      font-size: 1.1rem;
+      opacity: 0.85;
+      margin-bottom: 1.5rem;
+    }
+    .heart {
+      color: var(--pink);
+      display: inline-block;
+      animation: pulse 1.6s infinite;
+    }
+    .message {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      margin: 1.5rem 0 2rem;
+    }
+    .actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    button {
+      border: none;
+      padding: 0.9rem 1.3rem;
+      border-radius: 999px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+    .yes {
+      background: linear-gradient(135deg, #ff4d6d, #ff758f);
+      color: white;
+    }
+    .no {
+      background: #f1f1f1;
+    }
+    button:hover { transform: translateY(-2px); }
+
+    .hidden { display: none; }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      opacity: 0.8;
+    }
+
+    /* Animations */
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+    @keyframes floatIn {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="card" id="card">
+      <h1>Hey <span contenteditable="true">Hilary</span> <span class="heart">❤</span></h1>
+      <p class="subtitle">Will you be my Valentine?</p>
+
+      <div class="message" contenteditable="true">From the moment we met, you’ve made my days brighter and my smiles bigger.
+        I just want you to know how special you are to me — today and always.</div>
+
+      <div id="reasons" class="hidden message">
+        <strong>Why I choose you 💖</strong><br>
+        • Your smile changes my mood instantly<br>
+        • You make me feel understood<br>
+        • Life feels lighter with you
+      </div>
+
+      <div id="promise" class="hidden subtitle" contenteditable="true">
+        One thing I promise you this Valentine is honesty, effort, and love — always.
+      </div>
+
+      <div class="actions">
+        <button class="yes" id="yesBtn">Yes 💕</button>
+        <button class="no" id="noBtn">No 🙈</button>
+      </div>
+
+      <p id="response" class="subtitle hidden"></p>
+
+      <div id="wishBox" class="hidden">
+        <p class="subtitle">What do you want for Valentine? 💝</p>
+        <textarea id="wishInput" rows="3" style="width:100%;padding:0.8rem;border-radius:12px;border:1px solid #ddd;resize:none;font-size:1rem;" placeholder="Type it here..."></textarea>
+        <br><br>
+        <button class="yes" id="sendWish">Send to my Valentine 💌</button>
+      </div>
+
+      <p id="countdown" class="subtitle"></p>
+    </div>
+  </header>
+
+  <canvas class="confetti" id="confetti"></canvas>
+
+  <footer>
+    Always yours, <span contenteditable="true">Tomiwa</span> ❤️ — Valentine 2026
+  </footer>
+
+  <script>
+    // Time-based greeting
+    const hour = new Date().getHours();
+    const subtitle = document.querySelector('.subtitle');
+    if (hour < 12) subtitle.textContent = 'Good morning my Valentine ☀️';
+    else if (hour < 18) subtitle.textContent = 'Happy Valentine vibes 💕';
+    else subtitle.textContent = 'Good evening my love 🌙';
+
+    // Easter egg: double tap heart
+    document.querySelector('.heart').ondblclick = () => {
+      alert('You found my secret 💌 I love you, Hilary.');
+    };
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const response = document.getElementById('response');
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    let confettiPieces = [];
+
+    function makeConfetti() {
+      confettiPieces = Array.from({ length: 180 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        r: Math.random() * 6 + 4,
+        s: Math.random() * 3 + 2,
+        a: Math.random() * Math.PI * 2,
+      }));
+    }
+
+    function drawConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces.forEach(p => {
+        p.y += p.s;
+        p.a += 0.05;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.a);
+        ctx.fillStyle = `hsl(${Math.random() * 360}, 80%, 65%)`;
+        ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r);
+        ctx.restore();
+      });
+      confettiPieces = confettiPieces.filter(p => p.y < canvas.height + 20);
+      if (confettiPieces.length) requestAnimationFrame(drawConfetti);
+    }
+
+    yesBtn.onclick = () => {
+      response.textContent = 'Yay! You just made my heart very happy 💖';
+      response.classList.remove('hidden');
+      document.getElementById('wishBox').classList.remove('hidden');
+      document.getElementById('reasons').classList.remove('hidden');
+      document.getElementById('promise').classList.remove('hidden');
+      yesBtn.disabled = true;
+      noBtn.disabled = true;
+      yesBtn.textContent = 'Chosen 😌❤️';
+      document.getElementById('card').style.animation = 'pulse 1.5s infinite';
+      makeConfetti();
+      drawConfetti();
+    };
+
+    noBtn.onclick = () => {
+      response.textContent = 'That button is just shy 😅 Try the other one.';
+      response.classList.remove('hidden');
+      noBtn.style.transform = `translate(${Math.random()*80-40}px, ${Math.random()*80-40}px)`;
+    };
+  const sendWishBtn = document.getElementById('sendWish');
+    const wishInput = document.getElementById('wishInput');
+
+    sendWishBtn.onclick = () => {
+      const text = encodeURIComponent(wishInput.value || 'She said yes 💖');
+      window.location.href = `mailto:tommygiflex@gmail.com?subject=Hilary's Valentine Wish 💝&body=${text}`;
+    };
+
+    // Countdown to Valentine
+    const countdownEl = document.getElementById('countdown');
+    const valentinesDate = new Date(new Date().getFullYear(), 1, 14);
+
+    function updateCountdown() {
+      const now = new Date();
+      const diff = valentinesDate - now;
+      if (diff <= 0) {
+        countdownEl.textContent = "It's Valentine’s Day 💘";
+        return;
+      }
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      countdownEl.textContent = `⏳ Valentine’s Day in ${d}d ${h}h ${m}m ${s}s`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
